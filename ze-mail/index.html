@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>zenon mail | @zenon.qd.je</title>
+  <link rel="icon" type="image/webp" href="logo.webp">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <a href="https://zenon90.github.io" class="brand-logo" aria-label="zenon">
+        <img src="logo.webp" alt="zenon logo">
+      </a>
+      <h1 class="brand-title">zenon</h1>
+      <div class="lang-wrapper">
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="ru">Русский</option>
+          <option value="es">Español</option>
+          <option value="de">Deutsch</option>
+          <option value="pt">Português</option>
+          <option value="fr">Français</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section class="m3-card" id="mainCard">
+      <div class="step-indicator">
+        <span class="step-dot active" id="dotStep1"></span>
+        <span class="step-line"></span>
+        <span class="step-dot" id="dotStep2"></span>
+      </div>
+
+      <!-- Step 1: Personal Details -->
+      <form id="step1Form" class="step-view active" novalidate>
+        <div class="card-header">
+          <h2 id="titleStep1">Create your @zenon.qd.je email</h2>
+          <p id="subtitleStep1">Enter your personal details to continue</p>
+        </div>
+
+        <div class="m3-field">
+          <label for="fullName" id="labelName">Full Name</label>
+          <input type="text" id="fullName" required autocomplete="name" placeholder=" ">
+        </div>
+
+        <div class="m3-field">
+          <label for="dob" id="labelDob">Date of Birth</label>
+          <input type="date" id="dob" required>
+        </div>
+
+        <div class="m3-field">
+          <label for="country" id="labelCountry">Country</label>
+          <select id="country" required>
+            <option value="" disabled selected id="optSelectCountry">Select country</option>
+          </select>
+        </div>
+
+        <div class="m3-field">
+          <label for="gender" id="labelGender">Gender</label>
+          <select id="gender" required>
+            <option value="" disabled selected id="optSelectGender">Select gender</option>
+            <option value="male" id="optMale">Male</option>
+            <option value="female" id="optFemale">Female</option>
+            <option value="custom" id="optCustom">Custom</option>
+          </select>
+        </div>
+
+        <div class="m3-field hidden" id="customGenderWrap">
+          <label for="customGender" id="labelCustomGender">Specify Gender</label>
+          <input type="text" id="customGender" placeholder=" ">
+        </div>
+
+        <div class="m3-field">
+          <label for="phone" id="labelPhone">Phone Number</label>
+          <input type="tel" id="phone" required autocomplete="tel" dir="ltr" placeholder="+20 111 709 2028">
+        </div>
+
+        <div id="step1Error" class="error-banner hidden" role="alert"></div>
+
+        <div class="actions-row end">
+          <button type="submit" class="m3-btn primary" id="btnNext">Next</button>
+        </div>
+      </form>
+
+      <!-- Step 2: Email & Password -->
+      <form id="step2Form" class="step-view" novalidate>
+        <div class="card-header">
+          <h2 id="titleStep2">Choose your address & password</h2>
+          <p id="subtitleStep2">Set up your new @zenon.qd.je mailbox</p>
+        </div>
+
+        <div class="m3-field">
+          <label for="emailUser" id="labelEmail">Email Address</label>
+          <div class="email-input-group" dir="ltr">
+            <input type="text" id="emailUser" required autocomplete="off" spellcheck="false" placeholder="username">
+            <span class="domain-suffix">@zenon.qd.je</span>
+          </div>
+          <small class="helper-text" id="emailHint">At least 3 lowercase English letters, numbers, and up to 2 dots.</small>
+        </div>
+
+        <div class="m3-field">
+          <label for="password" id="labelPassword">Password</label>
+          <div class="password-input-group">
+            <input type="password" id="password" required autocomplete="new-password" dir="ltr" placeholder="••••••••">
+            <button type="button" class="toggle-pass" id="togglePassBtn" aria-label="Show password">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+              </svg>
+            </button>
+          </div>
+          <small class="helper-text" id="passwordHint">At least 6 characters: English letters, numbers, and @ # $ _ & only.</small>
+        </div>
+
+        <div id="step2Error" class="error-banner hidden" role="alert"></div>
+
+        <div class="actions-row split">
+          <button type="button" class="m3-btn tonal" id="btnBack">Back</button>
+          <button type="submit" class="m3-btn primary" id="btnCreate">Create Email</button>
+        </div>
+      </form>
+
+      <!-- Step 3: Success State -->
+      <div id="successView" class="step-view">
+        <div class="success-icon">
+          <svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+          </svg>
+        </div>
+        <h2 id="titleSuccess">Account Created!</h2>
+        <p id="subtitleSuccess">Your new email address is ready to use:</p>
+        <div class="created-email-box" dir="ltr" id="createdEmailDisplay">user@zenon.qd.je</div>
+        <div class="actions-row center">
+          <button type="button" class="m3-btn primary" id="btnReset">Create Another</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="https://zenon90.github.io/docs/no-ai" target="_blank" rel="noopener noreferrer" class="no-ai-link">
+      <span>made fully by hand with zero AI-generated code</span>
+      <span class="pulsing-heart" aria-hidden="true">💜</span>
+    </a>
+    <a href="https://zenon90.github.io" target="_blank" rel="noopener noreferrer" class="dev-domain">
+      <img src="logo.webp" alt="zenon logo" class="footer-logo">
+      <span>zenon90.github.io</span>
+    </a>
+    <p class="copyright">zenon 90 &copy; 2026 - 2027</p>
+  </footer>
+
+  <script src="lang.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
