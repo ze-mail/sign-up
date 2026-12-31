@@ -1,78 +1,23 @@
 const WORKER_URL = "https://z-mail.charlotte-zenitsu.workers.dev";
 const DOMAIN = "zenon.qd.je";
 const USED_PHONES_STORAGE_KEY = "zenon_registered_phones_v1";
+const USED_EMAILS_STORAGE_KEY = "zenon_registered_emails_v1";
 
 const COUNTRY_DIAL_CODES = {
-  EG: "+20",
-  SA: "+966",
-  AE: "+971",
-  KW: "+965",
-  QA: "+974",
-  BH: "+973",
-  OM: "+968",
-  JO: "+962",
-  LB: "+961",
-  IQ: "+964",
-  SY: "+963",
-  PS: "+970",
-  YE: "+967",
-  DZ: "+213",
-  MA: "+212",
-  TN: "+216",
-  LY: "+218",
-  SD: "+249",
-  MR: "+222",
-  SO: "+252",
-  DJ: "+253",
-  KM: "+269",
-  US: "+1",
-  GB: "+44",
-  CA: "+1",
-  AU: "+61",
-  NZ: "+64",
-  DE: "+49",
-  FR: "+33",
-  ES: "+34",
-  IT: "+39",
-  PT: "+351",
-  NL: "+31",
-  BE: "+32",
-  CH: "+41",
-  AT: "+43",
-  SE: "+46",
-  NO: "+47",
-  DK: "+45",
-  FI: "+358",
-  PL: "+48",
-  RU: "+7",
-  UA: "+380",
-  TR: "+90",
-  GR: "+30",
-  JP: "+81",
-  KR: "+82",
-  CN: "+86",
-  IN: "+91",
-  ID: "+62",
-  MY: "+60",
-  SG: "+65",
-  TH: "+66",
-  VN: "+84",
-  PH: "+63",
-  PK: "+92",
-  BD: "+880",
-  BR: "+55",
-  MX: "+52",
-  AR: "+54",
-  CL: "+56",
-  CO: "+57",
-  PE: "+51",
-  ZA: "+27",
-  NG: "+234",
-  KE: "+254"
+  EG: "+20", SA: "+966", AE: "+971", KW: "+965", QA: "+974", BH: "+973",
+  OM: "+968", JO: "+962", LB: "+961", IQ: "+964", SY: "+963", PS: "+970",
+  YE: "+967", DZ: "+213", MA: "+212", TN: "+216", LY: "+218", SD: "+249",
+  MR: "+222", SO: "+252", DJ: "+253", KM: "+269", US: "+1", GB: "+44",
+  CA: "+1", AU: "+61", NZ: "+64", DE: "+49", FR: "+33", ES: "+34",
+  IT: "+39", PT: "+351", NL: "+31", BE: "+32", CH: "+41", AT: "+43",
+  SE: "+46", NO: "+47", DK: "+45", FI: "+358", PL: "+48", RU: "+7",
+  UA: "+380", TR: "+90", GR: "+30", JP: "+81", KR: "+82", CN: "+86",
+  IN: "+91", ID: "+62", MY: "+60", SG: "+65", TH: "+66", VN: "+84",
+  PH: "+63", PK: "+92", BD: "+880", BR: "+55", MX: "+52", AR: "+54",
+  CL: "+56", CO: "+57", PE: "+51", ZA: "+27", NG: "+234", KE: "+254"
 };
 
 const COUNTRY_CODES = Object.keys(COUNTRY_DIAL_CODES);
-
 let currentLang = detectBrowserLanguage();
 
 const els = {
@@ -100,6 +45,26 @@ const els = {
   createdEmailDisplay: document.getElementById("createdEmailDisplay")
 };
 
+function getStoredList(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveToStoredList(key, value) {
+  try {
+    const list = getStoredList(key);
+    if (!list.includes(value)) {
+      list.push(value);
+      localStorage.setItem(key, JSON.stringify(list));
+    }
+  } catch (e) {}
+}
+
 function setMaxDobDate() {
   const today = new Date();
   const maxYear = today.getFullYear() - 14;
@@ -126,32 +91,6 @@ function calculateAge(dobString) {
     age--;
   }
   return age;
-}
-
-function getLocalUsedPhones() {
-  try {
-    const raw = localStorage.getItem(USED_PHONES_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-function saveLocalUsedPhone(phone) {
-  try {
-    const list = getLocalUsedPhones();
-    if (!list.includes(phone)) {
-      list.push(phone);
-      localStorage.setItem(USED_PHONES_STORAGE_KEY, JSON.stringify(list));
-    }
-  } catch (e) {
-    // Ignore storage quota errors
-  }
-}
-
-function isPhoneUsedLocally(phone) {
-  return getLocalUsedPhones().includes(phone);
 }
 
 function populateCountries(lang) {
@@ -207,29 +146,11 @@ function applyLanguage(lang) {
   els.langSelect.value = currentLang;
 
   const textMap = [
-    "titleStep1",
-    "subtitleStep1",
-    "labelName",
-    "labelDob",
-    "labelCountry",
-    "labelGender",
-    "optSelectGender",
-    "optMale",
-    "optFemale",
-    "optCustom",
-    "labelCustomGender",
-    "labelPhone",
-    "btnNext",
-    "titleStep2",
-    "subtitleStep2",
-    "labelEmail",
-    "emailHint",
-    "labelPassword",
-    "passwordHint",
-    "btnBack",
-    "btnCreate",
-    "titleSuccess",
-    "subtitleSuccess"
+    "titleStep1", "subtitleStep1", "labelName", "labelDob", "labelCountry",
+    "labelGender", "optSelectGender", "optMale", "optFemale", "optCustom",
+    "labelCustomGender", "labelPhone", "btnNext", "titleStep2", "subtitleStep2",
+    "labelEmail", "emailHint", "labelPassword", "passwordHint", "btnBack",
+    "btnCreate", "titleSuccess", "subtitleSuccess"
   ];
 
   for (const key of textMap) {
@@ -284,13 +205,10 @@ function normalizePhone(raw) {
 
 function isValidPhoneForCountry(phone, countryCode) {
   const dialCode = COUNTRY_DIAL_CODES[countryCode];
-  if (!dialCode) return false;
-  if (!phone.startsWith(dialCode)) return false;
-
+  if (!dialCode || !phone.startsWith(dialCode)) return false;
   const subscriberDigits = phone.slice(dialCode.length);
   if (!/^[0-9]{6,12}$/.test(subscriberDigits)) return false;
   if (countryCode === "EG" && subscriberDigits.startsWith("0")) return false;
-
   return true;
 }
 
@@ -317,9 +235,7 @@ async function storeCredentialsInBrowser(fullEmail, password, displayName) {
       name: displayName
     });
     await navigator.credentials.store(cred);
-  } catch (e) {
-    // Fallback handled by standard form submission attributes
-  }
+  } catch (e) {}
 }
 
 els.langSelect.addEventListener("change", (e) => {
@@ -361,8 +277,7 @@ els.password.addEventListener("input", () => {
 });
 
 els.togglePassBtn.addEventListener("click", () => {
-  const isPass = els.password.type === "password";
-  els.password.type = isPass ? "text" : "password";
+  els.password.type = els.password.type === "password" ? "text" : "password";
 });
 
 els.step1Form.addEventListener("submit", async (e) => {
@@ -387,8 +302,7 @@ els.step1Form.addEventListener("submit", async (e) => {
     return;
   }
 
-  const age = calculateAge(dob);
-  if (age < 14) {
+  if (calculateAge(dob) < 14) {
     showError(els.step1Error, dict.errAgeUnder14);
     return;
   }
@@ -404,7 +318,7 @@ els.step1Form.addEventListener("submit", async (e) => {
     return;
   }
 
-  if (isPhoneUsedLocally(cleanPhone)) {
+  if (getStoredList(USED_PHONES_STORAGE_KEY).includes(cleanPhone)) {
     showError(els.step1Error, dict.errPhoneUsed);
     return;
   }
@@ -413,14 +327,14 @@ els.step1Form.addEventListener("submit", async (e) => {
   els.btnNext.textContent = dict.btnChecking;
 
   try {
-    const res = await fetch(`${WORKER_URL}/check-phone`, {
+    const res = await fetch(`${WORKER_URL}/auth/check-phone`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ phone: cleanPhone })
     });
 
     if (res.status === 409) {
-      saveLocalUsedPhone(cleanPhone);
+      saveToStoredList(USED_PHONES_STORAGE_KEY, cleanPhone);
       showError(els.step1Error, dict.errPhoneUsed);
       return;
     }
@@ -428,7 +342,7 @@ els.step1Form.addEventListener("submit", async (e) => {
     if (res.ok) {
       const data = await res.json().catch(() => ({}));
       if (data.exists === true || data.used === true || data.available === false) {
-        saveLocalUsedPhone(cleanPhone);
+        saveToStoredList(USED_PHONES_STORAGE_KEY, cleanPhone);
         showError(els.step1Error, dict.errPhoneUsed);
         return;
       }
@@ -436,7 +350,7 @@ els.step1Form.addEventListener("submit", async (e) => {
 
     switchStep(2);
   } catch (err) {
-    switchStep(2);
+    showError(els.step1Error, dict.errNetwork);
   } finally {
     els.btnNext.disabled = false;
     els.btnNext.textContent = dict.btnNext;
@@ -456,8 +370,9 @@ els.step2Form.addEventListener("submit", async (e) => {
   const localPart = els.emailUser.value.trim().toLowerCase();
   const password = els.password.value;
   const cleanPhone = normalizePhone(els.phone.value);
+  const fullEmail = `${localPart}@${DOMAIN}`;
 
-  if (isPhoneUsedLocally(cleanPhone)) {
+  if (getStoredList(USED_PHONES_STORAGE_KEY).includes(cleanPhone)) {
     showError(els.step2Error, dict.errPhoneUsed);
     return;
   }
@@ -467,29 +382,34 @@ els.step2Form.addEventListener("submit", async (e) => {
     return;
   }
 
+  if (getStoredList(USED_EMAILS_STORAGE_KEY).includes(fullEmail)) {
+    showError(els.step2Error, dict.errEmailTaken);
+    return;
+  }
+
   if (!isValidPassword(password)) {
     showError(els.step2Error, dict.errPassInvalid);
     return;
   }
 
-  const fullEmail = `${localPart}@${DOMAIN}`;
-  const fullName = els.fullName.value.trim();
-  const payload = {
-    name: fullName,
-    dob: els.dob.value,
-    country: els.country.value,
-    gender: els.gender.value === "custom" ? els.customGender.value.trim() : els.gender.value,
-    phone: cleanPhone,
-    username: localPart,
-    email: fullEmail,
-    password: password
-  };
-
   els.btnCreate.disabled = true;
   els.btnCreate.textContent = dict.btnCreating;
 
   try {
-    const res = await fetch(`${WORKER_URL}/register`, {
+    const fullName = els.fullName.value.trim();
+    const payload = {
+      displayName: fullName,
+      name: fullName,
+      dob: els.dob.value,
+      country: els.country.value,
+      gender: els.gender.value === "custom" ? els.customGender.value.trim() : els.gender.value,
+      phone: cleanPhone,
+      username: localPart,
+      email: fullEmail,
+      password: password
+    };
+
+    const res = await fetch(`${WORKER_URL}/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
@@ -499,24 +419,27 @@ els.step2Form.addEventListener("submit", async (e) => {
 
     if (!res.ok || data.error || data.success === false) {
       const errCode = (data.code || data.error || data.message || "").toString().toLowerCase();
-      if (errCode.includes("phone")) {
-        saveLocalUsedPhone(cleanPhone);
+      if (errCode.includes("phone") || errCode.includes("الهاتف")) {
+        saveToStoredList(USED_PHONES_STORAGE_KEY, cleanPhone);
         showError(els.step2Error, dict.errPhoneUsed);
       } else if (
         res.status === 409 ||
         errCode.includes("taken") ||
         errCode.includes("exist") ||
         errCode.includes("unavailable") ||
-        errCode.includes("email")
+        errCode.includes("email") ||
+        errCode.includes("محجوز")
       ) {
+        saveToStoredList(USED_EMAILS_STORAGE_KEY, fullEmail);
         showError(els.step2Error, dict.errEmailTaken);
       } else {
-        showError(els.step2Error, data.message || dict.errNetwork);
+        showError(els.step2Error, data.error || data.message || dict.errNetwork);
       }
       return;
     }
 
-    saveLocalUsedPhone(cleanPhone);
+    saveToStoredList(USED_PHONES_STORAGE_KEY, cleanPhone);
+    saveToStoredList(USED_EMAILS_STORAGE_KEY, fullEmail);
     els.emailUser.value = fullEmail;
     await storeCredentialsInBrowser(fullEmail, password, fullName);
 
